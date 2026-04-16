@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おじ競馬メソッド</title>
+<style>
+body{
+  margin:0;
+  font-family:sans-serif;
+  background:#0f172a;
+  color:#e2e8f0;
+}
+header{
+  padding:16px;
+  text-align:center;
+  font-weight:bold;
+}
+.container{
+  padding:16px;
+}
+.card{
+  background:#1e293b;
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:12px;
+}
+.button{
+  display:block;
+  width:100%;
+  padding:12px;
+  margin-top:8px;
+  background:#38bdf8;
+  border:none;
+  border-radius:8px;
+  color:#000;
+  font-weight:bold;
+}
+.hidden{display:none;}
+.badge{
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:6px;
+  background:#38bdf8;
+  color:#000;
+  font-size:12px;
+}
+.progress{
+  display:flex;
+  overflow-x:auto;
+  font-size:12px;
+}
+.progress div{
+  padding:6px;
+  margin-right:4px;
+  background:#334155;
+  border-radius:6px;
+}
+.progress .done{background:#38bdf8;color:#000;}
+input,select,textarea{
+  width:100%;
+  margin-top:4px;
+  margin-bottom:8px;
+  padding:6px;
+  border-radius:6px;
+  border:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>おじ競馬メソッド</header>
+
+<div class="container">
+
+<!-- HOME -->
+<section id="home">
+  <div class="card">
+    削る → 比較 → 絞る → 判断 → 振り返る<br>
+    複勝1点 / 500円 / 迷ったら見送り
+  </div>
+
+  <div class="card">
+    <strong>今週のレース</strong><br>
+    桜花賞 2026<br>
+    <span class="badge">未着手</span>
+    <button class="button" onclick="showWorkflow()">分析開始</button>
+  </div>
+
+  <div class="card">
+    <strong>メソッド</strong><br>
+    STEP0〜STEP6
+  </div>
+
+  <button class="button" onclick="showRaceList()">レース一覧</button>
+</section>
+
+<!-- RACE LIST -->
+<section id="list" class="hidden">
+  <div class="card">
+    桜花賞 2026<br>
+    阪神 芝1600<br>
+    <span class="badge">未着手</span>
+    <button class="button" onclick="showWorkflow()">開く</button>
+  </div>
+  <button class="button" onclick="showHome()">戻る</button>
+</section>
+
+<!-- WORKFLOW -->
+<section id="workflow" class="hidden">
+
+<div class="progress">
+  <div>STEP0</div>
+  <div>STEP1</div>
+  <div>STEP2</div>
+  <div>STEP3</div>
+  <div>STEP4</div>
+  <div>STEP5</div>
+  <div>STEP6</div>
+</div>
+
+<!-- STEP0 -->
+<div class="card">
+  <strong>STEP0 レースタイプ</strong>
+  <input id="front" placeholder="逃げ候補数">
+  <select id="type">
+    <option>スロー</option>
+    <option>平均</option>
+    <option>ハイ</option>
+    <option>持続戦</option>
+  </select>
+</div>
+
+<!-- STEP1 -->
+<div class="card">
+  <strong>STEP1 消去法</strong>
+  <textarea id="cut" placeholder="消し内容"></textarea>
+</div>
+
+<!-- STEP2 -->
+<div class="card">
+  <strong>STEP2 三本柱</strong>
+  <textarea id="score" placeholder="評価入力"></textarea>
+</div>
+
+<!-- STEP3 -->
+<div class="card">
+  <strong>STEP3 収束</strong>
+  <textarea id="rank" placeholder="上位3頭"></textarea>
+</div>
+
+<!-- STEP4 -->
+<div class="card">
+  <strong>STEP4 判断</strong>
+  <select id="decision">
+    <option>買う</option>
+    <option>見送り</option>
+    <option>接戦見送り</option>
+  </select>
+  <textarea id="reason" placeholder="理由"></textarea>
+</div>
+
+<!-- STEP5 -->
+<div class="card">
+  <strong>STEP5 買い目</strong>
+  <input id="bet" placeholder="例：複勝 馬名 500円">
+</div>
+
+<!-- STEP6 -->
+<div class="card">
+  <strong>STEP6 回顧</strong>
+  <textarea id="review" placeholder="振り返り"></textarea>
+</div>
+
+<button class="button" onclick="saveRaceData()">保存</button>
+<button class="button" onclick="showHome()">戻る</button>
+
+</section>
+
+</div>
+
+<script>
+function showHome(){
+  hideAll();
+  document.getElementById("home").classList.remove("hidden");
+}
+function showRaceList(){
+  hideAll();
+  document.getElementById("list").classList.remove("hidden");
+}
+function showWorkflow(){
+  hideAll();
+  document.getElementById("workflow").classList.remove("hidden");
+}
+function hideAll(){
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("list").classList.add("hidden");
+  document.getElementById("workflow").classList.add("hidden");
+}
+
+function saveRaceData(){
+  const data={
+    step0:{
+      front:document.getElementById("front").value,
+      type:document.getElementById("type").value
+    },
+    step1:document.getElementById("cut").value,
+    step2:document.getElementById("score").value,
+    step3:document.getElementById("rank").value,
+    step4:{
+      decision:document.getElementById("decision").value,
+      reason:document.getElementById("reason").value
+    },
+    step5:document.getElementById("bet").value,
+    step6:document.getElementById("review").value
+  };
+  localStorage.setItem("raceData",JSON.stringify(data));
+  alert("保存しました");
+}
+
+function loadRaceData(){
+  const data=JSON.parse(localStorage.getItem("raceData"));
+  if(!data)return;
+  document.getElementById("front").value=data.step0.front||"";
+  document.getElementById("type").value=data.step0.type||"";
+  document.getElementById("cut").value=data.step1||"";
+  document.getElementById("score").value=data.step2||"";
+  document.getElementById("rank").value=data.step3||"";
+  document.getElementById("decision").value=data.step4.decision||"";
+  document.getElementById("reason").value=data.step4.reason||"";
+  document.getElementById("bet").value=data.step5||"";
+  document.getElementById("review").value=data.step6||"";
+}
+
+window.onload=loadRaceData;
+</script>
+
+</body>
+</html>
